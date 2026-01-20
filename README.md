@@ -35,7 +35,14 @@ graph LR
 
 3.  **Configure Environment**
     - Copy `.env.example` to `.env`
-    - Add your `OPENAI_API_KEY` for full RAG functionality (optional, fallback provided).
+    - Add your `OPENAI_API_KEY` for full RAG functionality (optional, fallback provided). 
+    or 
+Start the LLM Server 
+we have use Ollama llama3.2 
+Ensure Ollama is running (`ollama serve`) and you have the `llama3.2` model installed (`ollama pull llama3.2`). The system uses this for Local RAG.
+Based on your system logs:
+'''powershell'''
+ollama serve
 
 4.  **Run the Streaming Pipeline**
     - **Step 1: Start the Stream Generator**
