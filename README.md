@@ -9,7 +9,7 @@ This project demonstrates a real-time AI-driven pricing system that continuously
 3.  **Pricing Engine**: A modular core that evaluates candidate prices against business targets and compliance rules.
 4.  **Real-Time Dashboard**: A Streamlit interface that visualizes price changes and policy violations as they happen.
 
-```mermaid
+```
 graph LR
     A[Stream Generator] --> B[Pathway Pipeline]
     B --> C[Pricing Engine]
