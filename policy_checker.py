@@ -9,9 +9,7 @@ import requests
 import json
 from pathlib import Path
 
-# Try to get API key from env
-OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
-POLICIES_DIR = Path('docs/policies')
+from rag.local_llm import run_local_llm
 
 class PolicyChecker:
     def __init__(self):
@@ -34,35 +32,8 @@ class PolicyChecker:
         return hits[:5]
 
     def call_llm(self, prompt: str) -> str:
-        # fallback: use OpenAI completion (ensure OPENAI_API_KEY set)
-        if not OPENAI_API_KEY:
-            # simple heuristic fallback check if no key provided
-            if 'min_margin' in prompt:
-                # Naive failure simulation
-                return json.dumps({'allowed': False, 'violations': ['min_margin_exceeded'], 'explanation': 'Proposed price below min margin (heuristic).'})
-            return json.dumps({'allowed': True, 'violations': [], 'explanation': 'No violation detected (heuristic - no LLM key).'})
-
-        headers = {"Authorization": f"Bearer {OPENAI_API_KEY}", "Content-Type": "application/json"}
-        payload = {
-            "model": "gpt-4o-mini",
-            "messages": [
-                {"role": "system", "content": "You are a compliance assistant. Output JSON: {allowed: bool, violations: list, suggested_price: number|null, explanation: string}"},
-                {"role": "user", "content": prompt}
-            ],
-            "max_tokens": 300,
-            "temperature": 0
-        }
-        try:
-            resp = requests.post('https://api.openai.com/v1/chat/completions', headers=headers, json=payload, timeout=10)
-            if resp.status_code == 200:
-                data = resp.json()
-                return data['choices'][0]['message']['content']
-            else:
-                print(f"OpenAI API Error: {resp.status_code} - {resp.text}")
-                return json.dumps({'allowed': True, 'violations': [], 'explanation': 'LLM call failed (api error); default allow.'})
-        except Exception as e:
-            print(f"LLM Call Exception: {e}")
-            return json.dumps({'allowed': True, 'violations': [], 'explanation': 'LLM call failed (exception); default allow.'})
+        # Using Local Ollama instead of OpenAI
+        return run_local_llm(prompt)
 
     def check_policy(self, sku: str, proposed_price: float, context: Dict[str, Any]) -> Dict[str, Any]:
         passages = self.retrieve_relevant(sku, proposed_price, context)

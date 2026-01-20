@@ -15,9 +15,9 @@ from engine.violation_checker import ViolationChecker
 # ----------------------------
 st.set_page_config(page_title="Dynamic Pricing Engine — Cyberpunk", layout="wide", initial_sidebar_state="expanded")
 REC_FILE = Path("configs/recommendations.jsonl")
-FEATURES_FILE = Path("configs/features_stream.jsonl")
+FEATURES_FILE = Path("data/stream_sample.jsonl")
 WS_URL = st.secrets.get("WS_URL", "ws://localhost:8765")  # websocket server (optional)
-OPENAI_KEY = st.secrets.get("OPENAI_API_KEY", None)
+# OPENAI_KEY removed - using Local RAG (Ollama)
 
 # ----------------------------
 # CSS / THEME (Cyberpunk)
@@ -279,7 +279,12 @@ def page_sku_dashboard():
     st.area_chart(sku_df.set_index('timestamp')['confidence'])
     # table with last 20 recommendations
     st.markdown("#### Recent Recommendations for SKU")
-    st.dataframe(sku_df[['timestamp', 'base_price', 'proposed_price', 'confidence', 'approved', 'violations']].tail(20), use_container_width=True)
+    display_df = sku_df[['timestamp', 'base_price', 'proposed_price', 'confidence', 'approved', 'violations']].tail(20).copy()
+    
+    # Sanitize 'violations' to be strings to avoid Arrow struct/non-struct errors
+    display_df['violations'] = display_df['violations'].apply(lambda x: str(x) if isinstance(x, (list, dict)) else str(x))
+    
+    st.dataframe(display_df, use_container_width=True)
 
 def page_heatmaps():
     st.markdown("<div class='block'><h3>Heatmaps & Anomaly Detection</h3><p class='small-muted'>Price heatmaps and simple anomaly detection</p></div>", unsafe_allow_html=True)
@@ -363,8 +368,8 @@ def page_settings():
     st.markdown("**Data files**")
     st.write(f"- Recommendations file: `{REC_FILE}`")
     st.write(f"- Features file: `{FEATURES_FILE}`")
-    st.markdown("**Policy Checker**")
-    st.write("Using `policy_checker.py` from project root. Ensure OPENAI_API_KEY in Streamlit secrets for full RAG.")
+    st.markdown("**Local RAG & Compliance**")
+    st.write("Using Local RAG Engine (Ollama - llama3.2). Ensure Ollama is running (`ollama serve`).")
 
 # ----------------------------
 # Page routing

@@ -8,8 +8,8 @@ import time
 import random
 from pathlib import Path
 
-OUT = Path('configs/features_stream.jsonl')
-CATALOG = Path('configs/catalog.csv')
+OUT = Path('data/stream_sample.jsonl')
+CATALOG = Path('data/catalog.csv')
 
 
 def load_catalog():

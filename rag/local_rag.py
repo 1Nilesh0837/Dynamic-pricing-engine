@@ -34,7 +34,14 @@ Return response strictly in JSON:
 
         out = run_local_llm(prompt)
         try:
-            # Clean potential markdown codes
+            # More robust JSON extraction
+            import re
+            m = re.search(r"\{.*\}", out, re.S)
+            if m:
+                clean_out = m.group(0)
+                return json.loads(clean_out)
+            
+            # Fallback for clean markdown
             clean_out = out.strip()
             if clean_out.startswith("```json"):
                 clean_out = clean_out[7:]
@@ -44,5 +51,6 @@ Return response strictly in JSON:
                 clean_out = clean_out[:-3]
             
             return json.loads(clean_out)
-        except:
+        except Exception as e:
+            print(f"JSON Parse Error: {e} | Raw: {out}")
             return {"allowed": False, "violations": ["LLM parse error"], "explanation": out}
